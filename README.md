@@ -1,121 +1,185 @@
-# Job Scout
+🎯 Job Scout: Your Personal Job-Search Dashboard
 
-**Version 2.0** · [What's new](CHANGELOG.txt)
+Job Scout checks job boards for you, filters out the roles that don't fit, rates how good a match each one is, and puts the rest on a dashboard. You track every application there, from first look to offer.
 
-A personal job-search tracker that runs on your own computer. It has two parts:
+Everything stays on your computer. No accounts, no subscriptions, nothing uploaded anywhere.
 
-- **The board** (`server.py`): a local dashboard at `http://localhost:8000` with a pipeline overview, an application funnel, a kanban board, a sortable list, scan history, and a drawer for editing each job (status, fit, interview round, notes, attached resume and cover letter).
-- **The scanner** (`scan.py`): checks public job boards, scores each posting 1–10 for fit against your settings, and adds new matches to the board.
+It works for any job in any field: project management, design, engineering, healthcare, operations, marketing, anything. You tell it what you're looking for in one settings file.
 
-Everything is stored in a `data/` folder next to the code. No accounts, no cloud, no third-party Python packages. It works for any field: you describe the roles, places and skills you care about in `config.json`.
+Version 2.0 · What's new
 
-## Quick start
+The Job Scout dashboard
 
-Requires Python 3.8 or newer.
+✨ What you get
 
-```bash
-git clone https://github.com/<you>/job-scout.git
-cd job-scout
-cp config.example.json config.json     # Windows: copy config.example.json config.json
-python server.py                       # opens the board in your browser
-```
+Every match lands on your board with a score and a reason, like this:
 
-In a second terminal:
+🟢 Project Coordinator, Northwind Health (Springfield, IL) · Fit 9/10 Why it fits: Title 4/4: core title ('project coordinator'). Location 2/2: Springfield, IL, in your area. Skills 3/4: Agile / scrum, Project tools (Jira, Asana, Smartsheet), Reporting and data.
 
-```bash
-python scan.py --dry-run   # see what would be added
-python scan.py             # add new matches to the board
-```
+…plus a place to track everything that happens next:
 
-The board refreshes itself every few seconds, so new roles appear without reloading.
+	
+📊 Dashboard	Your pipeline at a glance, your application funnel (applied → heard back → interviewed → offer), and applications that are overdue for a follow-up
+🗂️ Board	Every job as a card, in columns from New to Interested, Applied, Interviewing and Offer
+📝 Job details	Status, interview round, dates, pay, notes, and the exact resume and cover letter you sent
+📋 All jobs	A sortable list with one-click filters like No response and Reached panel, plus Export to CSV
+🕒 Scan history	Proof your automatic scans ran, and which sources need fixing
 
-## Setting up your search (`config.json`)
+Board view
 
-| Setting | What it does |
-|---|---|
-| `title_include` | A posting is considered only if its title contains one of these. |
-| `core_titles` | Titles that are an exact fit (4 title points instead of 2). |
-| `title_exclude` | Skip titles containing any of these (e.g. `director`, `intern`). |
-| `exclude_text` | Skip postings whose title or description contains any of these. |
-| `senior_title_words`, `senior_years` | Senior titles, or postings asking for this many years, lose 2 points. "Lead" loses 1. |
-| `years_limited_titles`, `max_years_for_limited_titles` | For these titles, skip postings that ask for this many years of experience or more. |
-| `local_locations` | Your area. Scores highest and powers the board's **Local** filter. |
-| `locations_include` | Other places you'd accept (`remote`, `hybrid`, other cities). Postings in any other named city are skipped. |
-| `locations_exclude` | Countries or cities to always skip unless the role is remote. |
-| `skill_groups` | Skill areas from your resume. Each group found in a posting adds a point (up to 4). |
-| `min_score` | Only postings scoring at least this are added. |
-| `max_age_days` | Ignore postings older than this. |
-| `skip_urls` | Links to never add (for example, roles you already applied to elsewhere). |
-| `board` | Title, subtitle and labels shown on the board. |
+🧰 What you need
+You need	Notes
+A computer	Windows, Mac or Linux
+Python 3.8 or newer	Free at python.org. Nothing else to install
+10–15 minutes	One-time setup
+Your resume	To pick out your job titles and skills for the settings file
+(Optional) Free API keys	Only for Adzuna (local jobs) or USAJOBS (US federal jobs)
+🏃 Setup walkthrough (5 steps)
+Step 1: Download Job Scout
 
-**Fit score** = title (0–4) + location (0–2) + skills (0–4) − seniority (0–2), capped at 1–10. Each job's drawer shows the reasoning.
+At the top of this GitHub page, click the green <> Code button → Download ZIP, then unzip it somewhere easy to find, like your Documents folder. (No GitHub account needed.)
 
-Test your rules offline with `python scan.py --selftest` (uses a built-in test config).
+💡 Tip: If you use git, git clone https://github.com/<your-username>/job-scout.git works too.
 
-## Job sources
+Step 2: Make your settings file
 
-| Source | Config | Notes |
-|---|---|---|
-| Greenhouse company boards | `greenhouse_boards` | Slug from `boards.greenhouse.io/<slug>` |
-| Lever company boards | `lever_boards` | Slug from `jobs.lever.co/<slug>` |
-| Ashby company boards | `ashby_boards` | Slug from `jobs.ashbyhq.com/<slug>` |
-| Amazon | `amazon_queries`, `amazon_location` | Leave `amazon_location` blank to turn off |
-| Public Google Sheets | `sheets` | Many communities keep job lists in a sheet; map its column names |
-| RSS / Atom feeds | `rss_feeds` | Niche job boards often have one |
-| Remote aggregators | `aggregators` | RemoteOK, Remotive, We Work Remotely, Himalayas, Jobicy |
-| Adzuna | `adzuna` | Local full-time jobs from many sites; free API key |
-| USAJOBS | `usajobs` | US federal jobs; free API key |
+In the job-scout folder, make a copy of config.example.json and name the copy config.json.
 
-`company_names` turns board slugs into readable names. A source that fails is listed in the scan output and on the board's Scan history page; the rest of the scan carries on.
+Step 3: Fill in your settings
 
-## Running scans on a schedule
+Open config.json in any text editor (Notepad, TextEdit, VS Code). The main things to change:
 
-**macOS / Linux** (`crontab -e`), twice a day:
+Setting	What to put there	Example
+title_include	Job titles you want	"project manager", "data analyst"
+core_titles	Your exact-fit titles (score highest)	"project coordinator"
+title_exclude	Titles you don't want	"director", "intern"
+local_locations	Your city or area	"springfield", ", il"
+locations_include	Other places you'd take	"remote", "hybrid"
+skill_groups	Skills from your resume	"Agile": ["agile", "scrum"]
+greenhouse_boards	Companies you'd love to work at	"figma" (from boards.greenhouse.io/figma)
 
-```
+💡 Tip: Be specific about what you don't want. Excluding titles like "senior" or "director", and phrases like "security clearance required", saves you a lot of scrolling.
+
+💡 Tip: Keep the quotes and commas exactly as they are in the example. If something breaks, compare your file with config.example.json.
+
+Step 4: Open your board
+
+Open a terminal in the job-scout folder:
+
+Windows: open the folder, click the address bar, type cmd and press Enter
+Mac: right-click the folder → New Terminal at Folder
+
+Then run:
+
+bash
+python server.py
+
+Your board opens in your browser at http://localhost:8000. Leave this window open while you use it.
+
+💡 Tip: On a Mac you may need to type python3 instead of python.
+
+Step 5: Find your first jobs
+
+Open a second terminal in the same folder and run:
+
+bash
+python scan.py
+
+Watch the matches roll in, each with its fit score. They'll appear on your board within a few seconds.
+
+A scan in the terminal
+
+💡 Tip: Run python scan.py --dry-run first to preview what it finds without adding anything.
+
+🎉 That's it! Click any job to open it, move it along as you apply, and attach the resume you sent.
+
+Job details with attached resume
+
+🔁 Make it automatic
+
+Have Job Scout scan on its own, for example twice a day.
+
+Windows: open Task Scheduler → Create Basic Task → Daily → Start a program
+
+Program: python
+Arguments: scan.py
+Start in: your job-scout folder
+
+Mac / Linux: run crontab -e and add this line (scans at 11:20 AM and 5:20 PM):
+
 20 11,17 * * * cd /path/to/job-scout && /usr/bin/python3 scan.py >> data/cron.log 2>&1
-```
 
-**Windows**: open Task Scheduler → Create Basic Task → Daily → Action "Start a program":
-- Program: `python` (or the full path to `python.exe`)
-- Arguments: `scan.py`
-- Start in: the `job-scout` folder
+💡 Tip: Scans only run while your computer is on. Check Scan history on the board to confirm they're working.
 
-Add a second trigger for an afternoon run if you like. Your computer needs to be on at those times.
+📬 Want new jobs emailed to you?
 
-## Email digest (optional)
+Fill in the email section of config.json, then set your email password once:
 
-Fill in the `email` section, set the password as an environment variable, then run `python scan.py --email`:
+bash
+export JOB_SCOUT_SMTP_PASSWORD="your-app-password"      # Mac / Linux
+setx JOB_SCOUT_SMTP_PASSWORD "your-app-password"        # Windows
 
-```bash
-export JOB_SCOUT_SMTP_PASSWORD="your-app-password"     # Windows: setx JOB_SCOUT_SMTP_PASSWORD "your-app-password"
-```
+Then add --email to your scan: python scan.py --email
 
-For Gmail, use an [App Password](https://support.google.com/accounts/answer/185833), not your normal password.
+💡 Tip: For Gmail, use an App Password, not your normal password.
 
-## Moving data in and out
+🎯 How fit scores work
 
-- **Export:** the board's **Export CSV** button downloads every job.
-- **Import:** `python server.py --import jobs.csv` adds jobs from a CSV in the same format (for example, an export from another copy of Job Scout). Jobs whose link is already on the board are skipped. Attached files don't come along in a CSV; re-attach them on the board.
-- **Backup:** copy the `data/` folder.
+Every posting is scored out of 10:
 
-## Privacy
+	Points
+🏷️ Job title matches what you want	up to 4
+📍 Local or remote	up to 2
+🛠️ Skills from your resume appear in the posting	up to 4
+📉 Senior or lead role, or asks for more years than you set	−1 or −2
 
-The server only listens on `127.0.0.1`, so other devices on your network can't reach it. `config.json` and `data/` are in `.gitignore`, so your search settings, jobs, notes and attached documents stay out of git. Don't commit API keys or passwords.
+Roles you'd never want (excluded titles, the wrong country, required languages you don't speak) are filtered out before you ever see them.
 
-## Project layout
+🌐 Where it looks
+Source	How to add it
+🏢 Company career pages (Greenhouse, Lever, Ashby)	Add the company name from its careers link
+🌍 Remote job sites (RemoteOK, Remotive, We Work Remotely, Himalayas, Jobicy)	On by default
+📦 Amazon	Set amazon_location
+📄 Public Google Sheets of job listings	Paste the sheet's CSV link
+📡 RSS feeds from niche job boards	Paste the feed link
+🔎 Adzuna (local jobs from many sites)	Free API key
+🏛️ USAJOBS (US federal jobs)	Free API key
 
-```
-server.py            local web server + CSV import
-scan.py              job board scanner and fit scoring
-jobscout_store.py    SQLite storage shared by both
-web/index.html       the board
-web/local-bridge.js  connects the board to server.py
-config.example.json  starting settings (copy to config.json)
-sample_job.json      the template job added on first run
-data/                created on first run; your jobs and files (git-ignored)
-```
+If one source has a problem, the scan keeps going and tells you which one to fix.
 
-## License
+🔒 Your data
+📁 Where it lives: the data folder inside job-scout
+💾 Backup: copy the data folder
+📤 Export: the Export CSV button on the board opens in Excel or Google Sheets
+📥 Import: python server.py --import jobs.csv
+🛡️ Private: the board only works on your own computer, and your settings and jobs are never included if you share or upload the code
 
-MIT. See [LICENSE](LICENSE).
+All jobs, filtered to roles you've applied to
+
+❓ FAQ
+
+Does it apply to jobs for me? No. It finds and organizes jobs, and you decide where to apply.
+
+Can it search LinkedIn or Indeed? No. Those sites don't allow it. But most companies post the same jobs on their own career pages, which Job Scout can read. You can also add any job yourself with the Create button.
+
+Can I use it on my phone? Not out of the box. The board runs on your computer.
+
+I used the spreadsheet version (1.0). How do I switch? See Upgrading from 1.0 in the changelog.
+
+Something isn't working. Make sure server.py is still running, and check config.json for a missing comma or quote. python scan.py --selftest checks that scoring works.
+
+🛠️ For developers
+server.py            the board: local web server + CSV import
+scan.py              the scanner and fit scoring
+jobscout_store.py    storage shared by both (SQLite)
+web/                 the board's page
+config.example.json  starting settings
+sample_job.json      the template job shown on first run
+docs/screenshots/    images for this README
+data/                your jobs and files, created on first run (not committed)
+
+Adding a job source: write a function in scan.py that returns postings with company, title, location, url, text and updated, add it to build_tasks(), and give it an on/off setting in the config. Pull requests welcome!
+
+📄 License
+
+MIT. Free to use, change and share.
