@@ -1,0 +1,141 @@
+JOB SCOUT CHANGELOG
+===================
+
+
+2.0.0 (December 2026)
+---------------------
+
+Job Scout 2.0 replaces the spreadsheet tracker from 1.0 with a dashboard that
+runs in your browser. The scanner still finds and scores jobs. Instead of
+filling in an Excel workbook, it now adds them to a board where you track each
+application from first look to offer.
+
+
+HIGHLIGHTS
+
+* A tracking board instead of a spreadsheet. Run "python server.py" and the
+  board opens at http://localhost:8000. It has five views:
+
+  - Dashboard: how many jobs are at each stage, your application funnel
+    (applied, heard back, interviewed, panel, offer), new roles sorted by fit,
+    applications waiting on a reply with days since you applied, interviews in
+    progress, and recent scans.
+  - Board: columns for New, Interested, Applied, Interviewing and Offer, with
+    filters for Fit 7+, Local, Remote, Interviewed, and closed jobs.
+  - All jobs: a sortable table with quick filters such as Ever applied, Heard
+    back, No response and Reached panel.
+  - Scan history: each scan's postings checked, jobs added, and sources that
+    failed.
+  - Job details: edit status, fit, interview round (recruiter screen, hiring
+    manager, panel), dates, pay, link and notes. "Why it fits" shows how the
+    score was worked out.
+
+* Attach your application documents. Upload the resume and cover letter you
+  sent for each job (PDF, Word, text or Markdown, up to 20 MB), or paste links
+  to them.
+
+* New roles show up without reloading. The board refreshes every few seconds,
+  so matches from a scan appear on their own.
+
+* Works for any field. Everything about your search lives in config.json: job
+  titles, your area, skills, exclusions, and the board's title and labels. The
+  example config is set up for project and operations roles, and nothing in
+  the code assumes a particular industry.
+
+* Everything stays on your computer. Jobs, notes and documents are saved in a
+  local data folder. The server only accepts connections from your own
+  computer. It needs nothing beyond Python 3.8, with no accounts and no extra
+  packages.
+
+
+NEW
+
+* server.py runs the local board and saves to a single database file
+  (data/jobscout.db), with uploaded documents in data/files.
+* "python server.py --import jobs.csv" imports jobs from a CSV in the board's
+  export format. Jobs whose link is already on the board are skipped.
+* Export CSV on the board downloads every job, including links to attached
+  documents.
+* "python scan.py --dry-run" shows what a scan would add without saving
+  anything.
+* A template job appears the first time you run it, so the board isn't empty.
+* New settings:
+  - local_locations: your area. Scores highest and powers the board's Local
+    filter.
+  - country_words: which regions remote listings must be open to.
+  - senior_title_words and senior_years: control the seniority penalty.
+  - board: the title, subtitle, Local label and scan note shown on the board.
+  - sheets columns: map any public Google Sheet's column names.
+  - adzuna country: search outside the US.
+* "python scan.py --selftest" now uses a built-in test config, so it gives the
+  same result whatever your own settings are.
+
+
+CHANGED
+
+* Scans add jobs straight to the board. Instead of writing job_tracker.xlsx, a
+  report_*.md and latest_results.json, the scanner saves new matches to the
+  board's database. Each run is recorded under Scan history, and a one-line
+  log is kept in data/scan.log.
+* Duplicates are checked against the board. seen.json is gone. A posting is
+  skipped if its link is already on the board or in skip_urls.
+* The email digest lists only new roles and no longer attaches a spreadsheet.
+  The password comes only from the JOB_SCOUT_SMTP_PASSWORD environment
+  variable (the .smtp_password file is no longer read). Port 587 with STARTTLS
+  works if you set smtp_port.
+* Fit scoring is the same: title (0-4) + location (0-2) + skills (0-4) minus
+  seniority (0-2). Two wording changes in the explanations: "core production
+  title" is now "core title", and "adjacent title" is now "related title".
+* RSS and Atom feeds are read generically. A title like "Company: Role" or
+  "Company is hiring Role" is split into company and role.
+* Amazon searches run only when amazon_location is set. Adzuna needs "where",
+  and USAJOBS needs "email", before they run.
+
+
+REMOVED
+
+* The Excel tracker, along with its Open roles, Staffing agencies, Archive and
+  Coverage tabs, the automatic 30-day archiving (--cleanup), and the formatted
+  .xlsx and CSV report attachments. The board's statuses, Show closed filter
+  and Export CSV replace them.
+* The daily "places to double check" email (--checklist) and the checklist
+  setting.
+* OpenJobs as a source.
+* The profile_name and require_us settings. Use country_words for region
+  filtering instead.
+* The games-specific default boards, title lists and skill groups. You can
+  still add any game studio's board, feed or sheet to your own config.
+
+
+UPGRADING FROM 1.0
+
+1. Download 2.0 into a new folder rather than over your 1.0 files.
+
+2. Copy config.example.json to config.json, then bring over your titles,
+   locations, skill groups and boards from your 1.0 config.json. Move your own
+   city names from locations_include into local_locations. Delete checklist,
+   openjobs and profile_name.
+
+3. To bring your 1.0 jobs across, save the Open roles tab of job_tracker.xlsx
+   as a CSV, rename its columns to the 2.0 headers below, and run
+   "python server.py --import yourfile.csv". There's no direct spreadsheet
+   importer yet.
+
+     Key, Found, Status, Fit, Role, Company, Location, Link, Posted, Pay,
+     Source, Date applied, Date closed, Interview round, Notes, Why it fits
+
+   Only Role or Company is required. Use statuses from: New, Interested,
+   Applied, Interviewing, Offer, Rejected, Withdrawn, Passed (not for me),
+   Expired.
+
+4. If you scheduled job_scout.py before, point the scheduled task at scan.py
+   instead (add --email if you want the digest).
+
+
+KNOWN LIMITATIONS
+
+* The board is only reachable from the computer it runs on, so you can't use
+  it from your phone unless you host it yourself.
+* Scheduled scans only run while your computer is on.
+* Uploaded documents don't come along in CSV imports and exports; re-attach
+  them after importing.

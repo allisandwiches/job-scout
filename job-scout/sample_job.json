@@ -1,0 +1,14 @@
+{
+  "n": 1,
+  "status": "New",
+  "fit": 7,
+  "role": "Example: Project Coordinator",
+  "company": "Example Company",
+  "location": "Remote",
+  "link": "https://example.com/careers/project-coordinator",
+  "posted": null,
+  "pay": "$60,000 - $75,000",
+  "source": "Template job",
+  "why": "This is a template job so the board isn't empty on first run. Real matches from scan.py show their scoring here: title, location, skills and seniority. Edit it, or set its status to Passed (not for me) to move it off the board.",
+  "notes": "Use notes for contacts, interview dates and follow-ups."
+}

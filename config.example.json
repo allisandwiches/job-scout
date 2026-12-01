@@ -1,0 +1,126 @@
+{
+  "_help": "Copy this file to config.json and edit it. Everything is lowercase-insensitive. See README.md for what each setting does.",
+
+  "board": {
+    "title": "Job Search",
+    "subtitle": "Roles I'm tracking",
+    "local_label": "Local",
+    "scan_note": "run scan.py on a schedule"
+  },
+
+  "title_include": [
+    "project manager",
+    "program manager",
+    "project coordinator",
+    "operations coordinator",
+    "operations manager",
+    "business analyst",
+    "scrum master"
+  ],
+  "core_titles": [
+    "project manager",
+    "project coordinator"
+  ],
+  "title_exclude": [
+    "director",
+    "vice president",
+    "vp ",
+    "head of",
+    "chief",
+    "intern",
+    "principal"
+  ],
+  "senior_title_words": ["senior", "sr.", "staff"],
+  "senior_years": 5,
+  "years_limited_titles": ["program manager"],
+  "max_years_for_limited_titles": 5,
+  "exclude_text": [
+    "security clearance required",
+    "fluent in japanese",
+    "fluent in german"
+  ],
+
+  "_locations_help": "local_locations = your area (scores highest, powers the Local filter on the board). locations_include = other places you'd accept. Roles in any other named city are skipped.",
+  "local_locations": ["springfield", ", il"],
+  "locations_include": ["remote", "anywhere", "hybrid"],
+  "locations_exclude": ["united kingdom", "london", "canada", "toronto", "india", "germany", "australia"],
+  "country_words": ["usa", "us", "united states", "north america", "americas", "worldwide", "anywhere", "global"],
+
+  "skill_groups": {
+    "Agile / scrum": ["agile", "scrum", "sprint", "kanban"],
+    "Project tools (Jira, Asana, Smartsheet)": ["jira", "confluence", "asana", "smartsheet", "monday.com"],
+    "Stakeholder management": ["stakeholder", "cross-functional"],
+    "Budgets and vendors": ["budget", "vendor", "procurement"],
+    "Reporting and data": ["excel", "sql", "dashboard", "reporting"]
+  },
+
+  "min_score": 5,
+  "max_age_days": 30,
+  "skip_urls": [],
+
+  "_sources_help": "Company boards: use the slug from the company's careers URL, e.g. boards.greenhouse.io/<slug>, jobs.lever.co/<slug>, jobs.ashbyhq.com/<slug>.",
+  "greenhouse_boards": ["airbnb", "figma", "discord"],
+  "lever_boards": ["spotify"],
+  "ashby_boards": [],
+  "company_names": {
+    "airbnb": "Airbnb",
+    "figma": "Figma",
+    "discord": "Discord",
+    "spotify": "Spotify",
+    "amazon": "Amazon"
+  },
+
+  "amazon_location": "",
+  "amazon_queries": ["project manager"],
+
+  "_sheets_help": "Public Google Sheets job lists: use the File > Download > CSV link and map its column names.",
+  "sheets": [],
+  "_sheets_example": {
+    "name": "Example community job sheet",
+    "url": "https://docs.google.com/spreadsheets/d/SHEET_ID/export?format=csv",
+    "columns": {"company": "Company", "title": "Job", "location": "Location", "url": "Link", "date": "Added", "date_format": "%d.%m.%Y"}
+  },
+
+  "_feeds_help": "Any RSS or Atom job feed, e.g. a niche industry job board.",
+  "rss_feeds": [],
+
+  "aggregators": {
+    "remoteok": true,
+    "remotive": true,
+    "weworkremotely": true,
+    "himalayas": true,
+    "jobicy": true,
+    "jobicy_geo": "usa",
+    "jobicy_tags": ["project manager", "program manager", "coordinator"]
+  },
+
+  "adzuna": {
+    "enabled": false,
+    "_help": "Free key from developer.adzuna.com. Finds local full-time jobs from many job sites.",
+    "app_id": "",
+    "app_key": "",
+    "country": "us",
+    "where": "",
+    "distance_km": 30,
+    "keywords": ["project manager", "project coordinator"]
+  },
+
+  "usajobs": {
+    "enabled": false,
+    "_help": "US federal jobs. Free key from developer.usajobs.gov; email must be the one you registered with.",
+    "api_key": "",
+    "email": "",
+    "location": "",
+    "radius_miles": 40,
+    "keywords": ["project manager", "program analyst"]
+  },
+
+  "email": {
+    "_help": "Optional digest with python scan.py --email. Password comes from the JOB_SCOUT_SMTP_PASSWORD environment variable (for Gmail, an App Password).",
+    "to": "",
+    "from": "",
+    "smtp_host": "smtp.gmail.com",
+    "smtp_port": 465,
+    "smtp_user": ""
+  }
+}
